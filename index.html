@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modern Ebced Hesaplayıcı</title>
+    <title>Modern Esma ve Ebced Hesaplayıcı</title>
     <style>
         :root {
             --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
             --card-bg: rgba(255, 255, 255, 0.05);
             --text-color: #e0e0e0;
-            --accent-color: #d4af37; /* Mistik hava için altın rengi */
+            --accent-color: #d4af37; /* Altın rengi */
+            --esma-color: #f1c40f; 
             --border-color: rgba(255, 255, 255, 0.1);
         }
 
@@ -38,7 +39,7 @@
             border-radius: 20px;
             padding: 40px;
             width: 100%;
-            max-width: 600px;
+            max-width: 650px;
             box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
             text-align: center;
         }
@@ -51,42 +52,45 @@
         }
 
         p.subtitle {
-            font-size: 1rem;
+            font-size: 0.95rem;
             opacity: 0.8;
             margin-bottom: 30px;
         }
 
-        textarea {
+        input {
             width: 100%;
-            height: 140px;
             background: rgba(0, 0, 0, 0.2);
             border: 1px solid var(--border-color);
             border-radius: 12px;
             padding: 20px;
             color: #fff;
-            font-size: 1.8rem;
-            line-height: 1.5;
-            resize: none;
+            font-size: 1.5rem;
+            text-align: center;
             outline: none;
             transition: all 0.3s ease;
-            /* Arapça metin için sağdan sola yazım düzeni */
-            direction: rtl;
-            font-family: 'Arial', serif;
+            text-transform: uppercase;
         }
 
-        textarea:focus {
+        input:focus {
             border-color: var(--accent-color);
             box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
             background: rgba(0, 0, 0, 0.3);
         }
 
-        textarea::placeholder {
+        input::placeholder {
             color: rgba(255, 255, 255, 0.3);
             font-size: 1.2rem;
+            text-transform: none;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-top: 30px;
         }
 
         .result-box {
-            margin-top: 30px;
             padding: 25px;
             background: rgba(0, 0, 0, 0.3);
             border-radius: 12px;
@@ -95,94 +99,183 @@
         }
 
         .result-label {
-            font-size: 1.1rem;
+            font-size: 0.9rem;
             text-transform: uppercase;
-            letter-spacing: 3px;
+            letter-spacing: 2px;
             opacity: 0.7;
+            margin-bottom: 10px;
         }
 
-        .result-value {
-            font-size: 4rem;
+        .total-value {
+            font-size: 3.5rem;
             font-weight: bold;
             color: var(--accent-color);
-            margin-top: 10px;
-            text-shadow: 0 0 25px rgba(212, 175, 55, 0.5);
-            transition: all 0.2s ease-in-out;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
         }
+
+        .esma-arabic {
+            font-size: 3.5rem;
+            color: var(--esma-color);
+            font-family: 'Arial', serif;
+            direction: rtl;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(241, 196, 15, 0.4);
+        }
+
+        .esma-turkish {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .esma-meaning {
+            font-size: 0.95rem;
+            color: #b0bec5;
+            line-height: 1.4;
+        }
+        
+        .esma-match-info {
+            font-size: 0.8rem;
+            margin-top: 10px;
+            color: var(--accent-color);
+            opacity: 0.8;
+        }
+
     </style>
 </head>
 <body>
 
     <div class="container">
-        <h1>Ebced Hesaplayıcı</h1>
-        <p class="subtitle">Arapça metninizi girin ve anında ebced değerini öğrenin</p>
+        <h1>Ebced & Esma Keşfi</h1>
+        <p class="subtitle">Türkçe ismini veya kelimeni yaz, ebced değerini ve sana en yakın Esma-ül Hüsna'yı bul.</p>
         
-        <textarea id="arabicInput" placeholder="Arapça kelimeyi veya cümleyi buraya girin..."></textarea>
+        <input type="text" id="turkishInput" placeholder="İsminizi buraya yazın..." autocomplete="off">
         
-        <div class="result-box">
-            <div class="result-label">Toplam Değer</div>
-            <div class="result-value" id="totalValue">0</div>
+        <div class="grid-container">
+            <div class="result-box">
+                <div class="result-label">Ebced Değeri</div>
+                <div class="total-value" id="totalValue">0</div>
+            </div>
+
+            <div class="result-box">
+                <div class="result-label">Uyumlu Esma</div>
+                <div class="esma-arabic" id="esmaArabic">...</div>
+                <div class="esma-turkish" id="esmaTurkish">Bekleniyor</div>
+                <div class="esma-meaning" id="esmaMeaning">İsminizi yazdığınızda esma belirecektir.</div>
+                <div class="esma-match-info" id="esmaMatchInfo"></div>
+            </div>
         </div>
     </div>
 
     <script>
-        // Kapsamlı Ebced Harf Değerleri (Hemza, Şedde vb. varyasyonlarla)
-        const abjadValues = {
-            'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ء': 1,
-            'ب': 2, 'پ': 2,
-            'ج': 3, 'چ': 3,
-            'د': 4,
-            'ه': 5, 'ة': 5,
-            'و': 6, 'ؤ': 6,
-            'ز': 7, 'ژ': 7,
-            'ح': 8,
-            'ط': 9,
-            'ي': 10, 'ى': 10, 'ئ': 10,
-            'ك': 20, 'گ': 20,
-            'ل': 30,
-            'م': 40,
-            'ن': 50,
-            'س': 60,
-            'ع': 70,
-            'ف': 80,
-            'ص': 90,
-            'ق': 100,
-            'ر': 200,
-            'ش': 300,
-            'ت': 400,
-            'ث': 500,
-            'خ': 600,
-            'ذ': 700,
-            'ض': 800,
-            'ظ': 900,
-            'غ': 1000
+        // Türkçe Harflerin Yaklaşık Ebced Değerleri
+        const turkishAbjad = {
+            'a': 1, 'b': 2, 'c': 3, 'ç': 3, 'd': 4, 'e': 1, 'f': 80, 
+            'g': 20, 'ğ': 1000, 'h': 8, 'ı': 10, 'i': 10, 'j': 7, 
+            'k': 20, 'l': 30, 'm': 40, 'n': 50, 'o': 6, 'ö': 6, 
+            'p': 2, 'r': 200, 's': 60, 'ş': 300, 't': 400, 'u': 6, 
+            'ü': 6, 'v': 6, 'y': 10, 'z': 7
         };
 
-        const inputField = document.getElementById('arabicInput');
+        // Esma-ül Hüsna Veritabanı (Seçili Esmalar)
+        const esmalar = [
+            { name: "Allah", arabic: "الله", value: 66, meaning: "O kendinden başka hiçbir ilah bulunmayan" },
+            { name: "Er-Rahmân", arabic: "الرحمن", value: 298, meaning: "Dünyada bütün mahlukata merhamet eden" },
+            { name: "Er-Rahîm", arabic: "الرحيم", value: 258, meaning: "Ahirette, müminlere sonsuz ikramda bulunan" },
+            { name: "El-Melik", arabic: "الملك", value: 90, meaning: "Mülkün, kainatın sahibi" },
+            { name: "El-Kuddûs", arabic: "القدوس", value: 170, meaning: "Her türlü eksiklikten uzak olan" },
+            { name: "Es-Selâm", arabic: "السلام", value: 131, meaning: "Tehlikelerden selamete çıkaran" },
+            { name: "El-Mü'min", arabic: "المؤمن", value: 136, meaning: "Güven veren, emin kılan" },
+            { name: "El-Müheymin", arabic: "المهيمن", value: 145, meaning: "Kainatın bütün işlerini gözeten" },
+            { name: "El-Azîz", arabic: "العزيز", value: 94, meaning: "Yenilmesi mümkün olmayan galip" },
+            { name: "El-Cebbâr", arabic: "الجبار", value: 206, meaning: "Dilediğini zorla yaptırmaya muktedir olan" },
+            { name: "El-Mütekebbir", arabic: "المتكبر", value: 662, meaning: "Büyüklükte eşi ve benzeri olmayan" },
+            { name: "El-Hâlik", arabic: "الخالق", value: 731, meaning: "Yaratan, yoktan var eden" },
+            { name: "El-Bâri'", arabic: "البارئ", value: 214, meaning: "Her şeyi kusursuz ve uyumlu yaratan" },
+            { name: "El-Musavvir", arabic: "المصور", value: 336, meaning: "Varlıklara şekil veren" },
+            { name: "El-Vehhâb", arabic: "الوهاب", value: 14, meaning: "Karşılıksız nimetler veren" },
+            { name: "Er-Rezzâk", arabic: "الرزاق", value: 308, meaning: "Rızkı yaratan ve veren" },
+            { name: "El-Fettâh", arabic: "الفتاح", value: 489, meaning: "Her türlü sıkıntıları açan ve gideren" },
+            { name: "El-Alîm", arabic: "العليم", value: 150, meaning: "Her şeyi en ince detayına kadar bilen" },
+            { name: "El-Kâbıd", arabic: "القابض", value: 903, meaning: "Dilediğine rızkı daraltan" },
+            { name: "El-Bâsıt", arabic: "الباسط", value: 72, meaning: "Dilediğine rızkı genişleten" },
+            { name: "El-Latîf", arabic: "اللطيف", value: 129, meaning: "Lütuf ve ihsan sahibi olan" },
+            { name: "El-Habîr", arabic: "الخبير", value: 812, meaning: "Her şeyden haberdar olan" },
+            { name: "El-Halîm", arabic: "الحليم", value: 88, meaning: "Cezalandırmakta acele etmeyen" },
+            { name: "El-Azîm", arabic: "العظيم", value: 1020, meaning: "Büyüklüğü anlaşılamayacak kadar yüce olan" },
+            { name: "El-Kerîm", arabic: "الكريم", value: 270, meaning: "Keremi, lütuf ve ihsanı bol olan" },
+            { name: "El-Mücîb", arabic: "المجيب", value: 55, meaning: "Duaları, istekleri kabul eden" },
+            { name: "El-Vâsi'", arabic: "الواسع", value: 137, meaning: "Rahmeti, ilmi ve kudreti her şeyi kuşatan" },
+            { name: "El-Vedûd", arabic: "الودود", value: 20, meaning: "Kullarını çok seven, sevilmeye layık olan" },
+            { name: "El-Mecîd", arabic: "المجيد", value: 57, meaning: "Şanı ve kadri çok yüce olan" },
+            { name: "El-Hak", arabic: "الحق", value: 108, meaning: "Varlığı hiç değişmeden duran" },
+            { name: "El-Vekîl", arabic: "الوكيل", value: 66, meaning: "Kendisine tevekkül edenlerin işlerini en iyi neticeye ulaştıran" },
+            { name: "El-Kavî", arabic: "القوي", value: 116, meaning: "Kudreti en üstün ve hiç azalmayan" },
+            { name: "El-Metîn", arabic: "المتين", value: 500, meaning: "Kuvvet ve kudret kaynağı, sarsılmaz" },
+            { name: "El-Velî", arabic: "الولي", value: 46, meaning: "İnananların dostu, onları sevip yardım eden" },
+            { name: "El-Hamîd", arabic: "الحميد", value: 62, meaning: "Her türlü övgüye layık olan" },
+            { name: "El-Hayy", arabic: "الحي", value: 18, meaning: "Sonsuz hayat sahibi olan" },
+            { name: "El-Kayyûm", arabic: "القيوم", value: 156, meaning: "Varlıkları diri tutan, koruyan" },
+            { name: "El-Vâcid", arabic: "الواجد", value: 14, meaning: "Kendisinden hiçbir şey gizli kalmayan" },
+            { name: "El-Ehâd", arabic: "الأحد", value: 13, meaning: "Zatında, sıfatlarında ve işlerinde eşi benzeri olmayan" },
+            { name: "Es-Samed", arabic: "الصمد", value: 134, meaning: "Hiçbir şeye ihtiyacı olmayan, herkesin O'na muhtaç olduğu" },
+            { name: "El-Kâdir", arabic: "القادر", value: 305, meaning: "Dilediğini dilediği gibi yaratmaya gücü yeten" },
+            { name: "El-Evvel", arabic: "الأول", value: 37, meaning: "Başlangıcı olmayan, ilk" },
+            { name: "El-Âhir", arabic: "الآخر", value: 801, meaning: "Bitişi olmayan, son" },
+            { name: "En-Nûr", arabic: "النور", value: 256, meaning: "Alemleri nurlandıran, aydınlatan" },
+            { name: "El-Hâdî", arabic: "الهادي", value: 20, meaning: "Hidayet veren, doğru yolu gösteren" },
+            { name: "El-Bedî'", arabic: "البديع", value: 86, meaning: "Emsalsiz, örneksiz yaratan" },
+            { name: "Er-Raşîd", arabic: "الرشيد", value: 514, meaning: "Bütün işleri isabetli ve hedefine ulaşan" },
+            { name: "Es-Sabûr", arabic: "الصبور", value: 298, meaning: "Cezalandırmada acele etmeyen, çok sabırlı" }
+        ];
+
+        const inputField = document.getElementById('turkishInput');
         const totalDisplay = document.getElementById('totalValue');
+        const esmaArabicDisplay = document.getElementById('esmaArabic');
+        const esmaTurkishDisplay = document.getElementById('esmaTurkish');
+        const esmaMeaningDisplay = document.getElementById('esmaMeaning');
+        const esmaMatchInfo = document.getElementById('esmaMatchInfo');
 
         inputField.addEventListener('input', function() {
-            const text = this.value;
+            let text = this.value.toLowerCase();
             let total = 0;
 
-            // Metindeki her bir karakteri kontrol et ve topla
+            // Türkçe metnin ebced değerini hesapla
             for (let i = 0; i < text.length; i++) {
                 const char = text[i];
-                if (abjadValues[char] !== undefined) {
-                    total += abjadValues[char];
+                if (turkishAbjad[char] !== undefined) {
+                    total += turkishAbjad[char];
                 }
             }
 
-            // Sonucu ekrana yazdır ve etkileşimli bir animasyon ekle
+            if(total === 0) {
+                totalDisplay.innerText = "0";
+                esmaArabicDisplay.innerText = "...";
+                esmaTurkishDisplay.innerText = "Bekleniyor";
+                esmaMeaningDisplay.innerText = "İsminizi yazdığınızda esma belirecektir.";
+                esmaMatchInfo.innerText = "";
+                return;
+            }
+
+            // Sayı efekti
             totalDisplay.innerText = total;
-            
-            totalDisplay.style.transform = 'scale(1.05)';
-            totalDisplay.style.textShadow = '0 0 40px rgba(212, 175, 55, 0.8)';
-            
-            setTimeout(() => {
-                totalDisplay.style.transform = 'scale(1)';
-                totalDisplay.style.textShadow = '0 0 25px rgba(212, 175, 55, 0.5)';
-            }, 150);
+
+            // En yakın veya tam eşleşen esmayı bul
+            let closestEsma = esmalar.reduce((prev, curr) => {
+                return (Math.abs(curr.value - total) < Math.abs(prev.value - total) ? curr : prev);
+            });
+
+            // Ekrana bas
+            esmaArabicDisplay.innerText = closestEsma.arabic;
+            esmaTurkishDisplay.innerText = closestEsma.name + " (" + closestEsma.value + ")";
+            esmaMeaningDisplay.innerText = closestEsma.meaning;
+
+            if(closestEsma.value === total) {
+                esmaMatchInfo.innerText = "✨ Ebced değeriniz bu Esma ile tam eşleşti!";
+            } else {
+                esmaMatchInfo.innerText = "Değerinize en yakın Esma gösterilmektedir.";
+            }
         });
     </script>
 
